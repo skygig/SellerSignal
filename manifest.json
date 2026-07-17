@@ -2,13 +2,13 @@
   "manifest_version": 3,
   "name": "SellerSignal",
   "version": "1.1.0",
-  "description": "Amazon Seller Tool: Scans amazon.com search pages with trending product selection criteria: metrics panel, scorecard, and per-listing BSR, Brand and FBA details.",
+  "description": "Amazon Seller Tool: Scores Amazon search pages against product criteria and shows BSR, Brand, FBA/FBM on every listing.",
   "permissions": ["storage"],
   "icons": {
-    "16": "sellerSignal.png",
-    "32": "sellerSignal.png",
-    "48": "sellerSignal.png",
-    "128": "sellerSignal.png"
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   },
   "content_scripts": [
     {
