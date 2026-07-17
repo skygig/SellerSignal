@@ -1,9 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "White Label Scout",
-  "version": "1.0.0",
-  "description": "Scores Amazon.com search pages against the White Label course criteria: metrics panel, PASS/WARN/FAIL scorecard, and per-listing BSR / Brand / FBA badges.",
+  "name": "SellerSignal",
+  "version": "1.1.0",
+  "description": "Amazon Seller Tool: Scans amazon.com search pages with trending product selection criteria: metrics panel, scorecard, and per-listing BSR, Brand and FBA details.",
   "permissions": ["storage"],
+  "icons": {
+    "16": "sellerSignal.png",
+    "32": "sellerSignal.png",
+    "48": "sellerSignal.png",
+    "128": "sellerSignal.png"
+  },
   "content_scripts": [
     {
       "matches": ["https://www.amazon.com/*"],
@@ -20,6 +26,12 @@
       ],
       "css": ["content.css"],
       "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["sellerSignal.png"],
+      "matches": ["https://www.amazon.com/*"]
     }
   ]
 }

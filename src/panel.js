@@ -79,10 +79,6 @@
         "Avg sold / month",
       ),
       metricCard(
-        ns.pctOver10 !== null ? `${ns.pctOver10}%` : "—",
-        "Listings over $10",
-      ),
-      metricCard(
         `${s.over100BoughtCount}/${s.totalListings}`,
         "100+ sold/mo (all)",
       ),
@@ -141,7 +137,7 @@
     }
 
     if (state.collapsed) {
-      el.innerHTML = `<header class="wls-head wls-collapsed-head"><button class="wls-toggle" type="button">▲ White Label Scout${scanning ? ` · ${prog.done}/${prog.total}` : ""}</button></header>`;
+      el.innerHTML = `<header class="wls-head wls-collapsed-head"><button class="wls-toggle" type="button"><img src="${chrome.runtime.getURL("sellerSignal.png")}" class="wls-logo-collapsed" alt="Logo"> ▲ SellerSignal${scanning ? ` · ${prog.done}/${prog.total}` : ""}</button></header>`;
       el.querySelector(".wls-toggle").addEventListener(
         "click",
         toggleCollapsed,
@@ -151,9 +147,12 @@
 
     el.innerHTML = `
       <header class="wls-head">
-        <div>
-          <p class="wls-eyebrow">White Label Scout · ${esc(keyword)}</p>
-          <p class="wls-sub">${summary.totalListings} listings · ${summary.organicListings} organic · ${summary.sponsoredListings} sponsored</p>
+        <div class="wls-brand-container">
+          <img src="${chrome.runtime.getURL("sellerSignal.png")}" class="wls-logo" alt="SellerSignal Logo">
+          <div>
+            <p class="wls-eyebrow">SellerSignal · ${esc(keyword)}</p>
+            <p class="wls-sub">${summary.totalListings} listings · ${summary.organicListings} organic · ${summary.sponsoredListings} sponsored</p>
+          </div>
         </div>
         <div class="wls-head-actions">
           ${scanning || state.paused ? `<button class="wls-btn" id="wls-pause" type="button">${state.paused ? "Resume" : "Pause"}</button>` : ""}

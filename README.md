@@ -1,4 +1,6 @@
-# White Label Scout — Chrome Extension
+# SellerSignal — Chrome Extension
+
+*(formerly "White Label Scout")*
 
 Chrome-extension port of `../white-label-scout-web`. Instead of typing a keyword into a local app, you just **search on Amazon.com** — the extension reads the results page you're already looking at and overlays the same analysis:
 
