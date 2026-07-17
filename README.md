@@ -1,0 +1,40 @@
+# White Label Scout — Chrome Extension
+
+Chrome-extension port of `../white-label-scout-web`. Instead of typing a keyword into a local app, you just **search on Amazon.com** — the extension reads the results page you're already looking at and overlays the same analysis:
+
+- **Floating panel** (bottom-right): New Seller Metrics cards + the PASS/WARN/FAIL Criteria Scorecard from the web-app.
+- **Badges on every listing**: New seller / Established, bought-per-month, then after the deep scan **Brand** (Generic highlighted), **BSR** (color-coded vs the <20k / 20–60k rule) and **FBA offer count** (green when exactly 1 — the course's single-FBA-seller rule).
+- **Fully automatic**: the panel and badges appear on page load, and the deep scan (product page + offers panel per listing) starts by itself, covering **all listings** on the page with polite delays.
+
+Because the content script runs *on* amazon.com, it's same-origin — no proxy server needed (the web-app's `/api/amazon` route exists only for CORS). Requests use your own browser session, so location/currency are whatever your Amazon session sees.
+
+## Install
+
+1. Open Chrome → `chrome://extensions`
+2. Enable **Developer mode** (top-right toggle)
+3. Click **Load unpacked** → select this folder (`white-label-scout-extension`)
+4. Go to amazon.com and search for a keyword (e.g. `kojic acid cleansing pads`)
+
+## How it works
+
+| Web-app | Extension |
+|---|---|
+| `app/api/amazon/route.ts` proxy + cookie jar | Not needed — same-origin `fetch` with your session cookies |
+| `lib/amazon.ts` `parseSearch` on fetched HTML | Same selectors, read directly from the live DOM |
+| `lib/amazon.ts` `parseProductPage` / `parseOffers` | Ported as-is (DOMParser on fetched HTML) |
+| `lib/score.ts` summary + scorecard | Ported as-is |
+| Deep Scan button (new sellers only) | Automatic, all listings, resumable |
+
+## Safety valves (scraping is against Amazon ToS — keep it personal & low-volume)
+
+- **Pacing**: 1.2–2.5 s between product pages, 0.5–1.1 s before each offers call.
+- **24 h cache** (`chrome.storage.local`): revisiting a search or paging back re-uses cached BSR/brand/FBA — no repeat fetches.
+- **Bot-check detection**: if Amazon serves a captcha/interstitial, the scan auto-pauses and the panel shows a Resume button. Wait a few minutes before resuming.
+- **Pause button** in the panel at any time.
+
+## Notes & limits
+
+- Runs on `www.amazon.com` search pages (`/s?k=…`). For other marketplaces add their domain to `manifest.json` → `matches` (BSR/price thresholds are US-calibrated, though).
+- "Avg sold / month" still comes from the *bought in past month* badge — a floor estimate; cross-check with Helium 10 Xray.
+- Deep scan here covers **all** page-1 listings (the web-app scanned only new sellers), so the Generic-brand and BSR scorecard rows are computed over every listing that returned data.
+- Manual scorecard rows (page dominance, seller storefront ratings, IP/Keepa) still need your eyes.

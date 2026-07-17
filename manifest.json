@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "White Label Scout",
+  "version": "1.0.0",
+  "description": "Scores Amazon.com search pages against the White Label course criteria: metrics panel, PASS/WARN/FAIL scorecard, and per-listing BSR / Brand / FBA badges.",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.amazon.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
