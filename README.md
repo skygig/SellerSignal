@@ -42,7 +42,7 @@ MV3 content scripts can't use ES modules, so each file is an IIFE attaching to a
 
 ## Safety valves (scraping is against Amazon ToS — keep it personal & low-volume)
 
-- **Pacing**: 1.2–2.5 s between product pages, 0.5–1.1 s before each offers call.
+- **Speed**: 4 parallel workers with only light jitter (150–500 ms) — a full page of ~60 listings finishes in well under a minute. If you start seeing bot-checks often, lower `CONCURRENCY` in `src/scan.js` or re-add longer delays in `jitter()`.
 - **24 h cache** (`chrome.storage.local`): revisiting a search or paging back re-uses cached BSR/brand/FBA — no repeat fetches.
 - **Bot-check detection**: if Amazon serves a captcha/interstitial, the scan auto-pauses and the panel shows a Resume button. Wait a few minutes before resuming.
 - **Pause button** in the panel at any time.

@@ -1,13 +1,17 @@
 /**
  * Deep scan engine: for every listing, fetch its product page (brand, BSR)
- * and offers panel (FBA count) with polite pacing, 24h cache, pause/resume,
- * and bot-check auto-pause. Same-origin — uses the user's own session.
+ * and offers panel (FBA count). Runs a small pool of parallel workers with
+ * light jitter, a 24h cache, pause/resume, and bot-check auto-pause.
+ * Same-origin — uses the user's own session.
  */
 (() => {
   "use strict";
 
   const WLS = globalThis.WLS;
   const { BASE, sleep, state } = WLS;
+
+  const CONCURRENCY = 4; // parallel workers
+  const jitter = () => sleep(150 + Math.random() * 350); // light desync only
 
   async function fetchText(url, extraHeaders) {
     const res = await fetch(url, {
@@ -19,7 +23,7 @@
   }
 
   async function scanOne(asin) {
-    await sleep(1200 + Math.random() * 1300); // polite pacing
+    await jitter();
     const html = await fetchText(`${BASE}/dp/${asin}`);
     if (WLS.parse.isBlocked(html)) return "blocked";
 
@@ -28,7 +32,7 @@
     // Second request: the offers panel, for the FBA seller count. A failure
     // here must not lose the product-page data already fetched.
     try {
-      await sleep(500 + Math.random() * 600);
+      await jitter();
       const offersHtml = await fetchText(
         `${BASE}/gp/product/ajax/aodAjaxMain?asin=${asin}&pc=dp`,
         {
@@ -53,46 +57,58 @@
     const cached = await WLS.cache.getMany(asins);
     for (const [asin, detail] of cached) state.details.set(asin, detail);
 
-    const todo = asins.filter((a) => !state.details.has(a));
-    state.progress = { done: asins.length - todo.length, total: asins.length };
+    const queue = asins.filter((a) => !state.details.has(a));
+    let done = asins.length - queue.length;
+    state.progress = { done, total: asins.length };
     WLS.ui.render();
 
     let consecutiveErrors = 0;
 
-    for (const asin of todo) {
-      if (gen !== state.generation) return; // page changed — abandon
-      while (state.paused) {
-        await sleep(500);
+    const worker = async () => {
+      while (queue.length) {
+        if (gen !== state.generation) return; // page changed — abandon
+        while (state.paused) {
+          await sleep(500);
+          if (gen !== state.generation) return;
+        }
+
+        const asin = queue.shift();
+        if (!asin) return;
+
+        try {
+          const result = await scanOne(asin);
+          if (result === "blocked") {
+            state.blocked = true;
+            state.paused = true; // all workers hold at the pause loop
+            queue.push(asin); // retried after resume
+            WLS.ui.render();
+            continue;
+          }
+          state.details.set(asin, result);
+          WLS.cache.put(asin, result);
+          consecutiveErrors = 0;
+          done++;
+        } catch (err) {
+          done++;
+          if (++consecutiveErrors >= 5) {
+            state.error = `Deep scan stopped after repeated errors (${err && err.message ? err.message : err}).`;
+            queue.length = 0; // stop all workers
+          }
+        }
+
         if (gen !== state.generation) return;
+        state.progress = { done: Math.min(done, asins.length), total: asins.length };
+        WLS.ui.render();
       }
+    };
 
-      try {
-        const result = await scanOne(asin);
-        if (result === "blocked") {
-          state.blocked = true;
-          state.paused = true;
-          WLS.ui.render();
-          continue; // asin stays unscanned this pass; user can resume
-        }
-        state.details.set(asin, result);
-        WLS.cache.put(asin, result);
-        consecutiveErrors = 0;
-      } catch (err) {
-        if (++consecutiveErrors >= 3) {
-          state.error = `Deep scan stopped after repeated errors (${err && err.message ? err.message : err}).`;
-          break;
-        }
-      }
+    const workers = Array.from(
+      { length: Math.min(CONCURRENCY, queue.length) },
+      () => worker(),
+    );
+    await Promise.all(workers);
 
-      if (gen !== state.generation) return;
-      state.progress = {
-        done: Math.min(state.progress.done + 1, asins.length),
-        total: asins.length,
-      };
-      WLS.ui.render();
-    }
-
-    if (gen === state.generation) {
+    if (gen === state.generation && !state.error) {
       state.progress = { done: asins.length, total: asins.length };
       WLS.ui.render();
     }

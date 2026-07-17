@@ -25,7 +25,7 @@
     if (state.error)
       return `<p class="wls-status" data-tone="error">${esc(state.error)}</p>`;
     if (scanning)
-      return `<p class="wls-status">Deep scanning all listings ${prog.done}/${prog.total} (product + offers pages, polite delays)…</p>`;
+      return `<p class="wls-status">Deep scanning all listings ${prog.done}/${prog.total} (product + offers pages, 4 in parallel)…</p>`;
     if (prog)
       return `<p class="wls-status" data-tone="ok">Deep scan complete — ${state.details.size} listings scanned.</p>`;
     return "";
