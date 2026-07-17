@@ -23,19 +23,19 @@
   right: 16px;
   bottom: 16px;
   z-index: 2147483646;
-  width: 400px;
+  width: 600px;
   max-width: calc(100vw - 32px);
   max-height: calc(100vh - 32px);
   overflow-y: auto;
   background: var(--wls-bg);
   color: var(--wls-text);
   border: 1px solid var(--wls-border-strong);
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: 0 12px 40px rgba(35, 32, 26, 0.22);
   font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.45;
-  padding: 14px 14px 16px;
+  padding: 18px 18px 20px;
 }
 
 #wls-panel[hidden] { display: none; }
@@ -46,42 +46,42 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 .wls-collapsed-head { margin-bottom: 0; }
 .wls-eyebrow {
   font-weight: 700;
   color: var(--wls-accent);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.01em;
 }
-.wls-sub { color: var(--wls-muted); font-size: 12px; }
-.wls-head-actions { display: flex; gap: 6px; align-items: center; }
+.wls-sub { color: var(--wls-muted); font-size: 14px; }
+.wls-head-actions { display: flex; gap: 8px; align-items: center; }
 
 .wls-btn,
 .wls-toggle {
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   border: 1px solid var(--wls-border-strong);
   background: var(--wls-surface);
   color: var(--wls-text);
   border-radius: 8px;
-  padding: 3px 10px;
+  padding: 4px 12px;
   cursor: pointer;
 }
 .wls-btn:hover, .wls-toggle:hover { border-color: var(--wls-accent); }
 
-.wls-status { color: var(--wls-muted); font-size: 12px; margin-bottom: 8px; }
+.wls-status { color: var(--wls-muted); font-size: 14px; margin-bottom: 10px; }
 .wls-status[data-tone="error"] { color: var(--wls-fail); }
 .wls-status[data-tone="ok"] { color: var(--wls-pass); }
 
 .wls-progress {
-  height: 4px;
+  height: 5px;
   background: var(--wls-unknown-bg);
-  border-radius: 2px;
+  border-radius: 3px;
   overflow: hidden;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 .wls-progress-bar {
   height: 100%;
@@ -90,49 +90,49 @@
 }
 
 .wls-h {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--wls-muted);
-  margin: 12px 0 6px;
+  margin: 14px 0 8px;
 }
 
 .wls-metrics {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
 }
 .wls-metric {
   background: var(--wls-surface);
   border: 1px solid var(--wls-border);
-  border-radius: 8px;
-  padding: 6px 8px;
+  border-radius: 10px;
+  padding: 8px 10px;
 }
-.wls-metric .wls-value { font-size: 15px; font-weight: 700; }
-.wls-metric .wls-label { font-size: 10.5px; color: var(--wls-muted); }
+.wls-metric .wls-value { font-size: 19px; font-weight: 700; }
+.wls-metric .wls-label { font-size: 12.5px; color: var(--wls-muted); }
 
-.wls-scorecard { list-style: none; display: grid; gap: 6px; }
+.wls-scorecard { list-style: none; display: grid; gap: 8px; }
 .wls-check {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: flex-start;
   background: var(--wls-surface);
   border: 1px solid var(--wls-border);
-  border-radius: 8px;
-  padding: 7px 9px;
+  border-radius: 10px;
+  padding: 9px 11px;
 }
-.wls-name { font-weight: 600; font-size: 12.5px; }
+.wls-name { font-weight: 600; font-size: 15px; }
 .wls-cv { font-weight: 400; color: var(--wls-muted); }
-.wls-note { color: var(--wls-muted); font-size: 11px; margin-top: 2px; }
+.wls-note { color: var(--wls-muted); font-size: 13px; margin-top: 2px; }
 
 .wls-badge {
   flex: 0 0 auto;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   border-radius: 6px;
-  padding: 2px 6px;
+  padding: 3px 8px;
   margin-top: 1px;
 }
 .wls-badge[data-status="pass"] { color: var(--wls-pass); background: var(--wls-pass-bg); }
@@ -153,15 +153,15 @@
 .wls-tag {
   display: inline-block;
   font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
-  padding: 1px 7px;
+  padding: 1px 8px;
   border-radius: 999px;
   border: 1px solid #d9d3c6;
   background: #ffffff;
   color: #23201a;
-  max-width: 220px;
+  max-width: 240px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

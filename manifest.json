@@ -7,7 +7,16 @@
   "content_scripts": [
     {
       "matches": ["https://www.amazon.com/*"],
-      "js": ["content.js"],
+      "js": [
+        "src/core.js",
+        "src/parse.js",
+        "src/score.js",
+        "src/cache.js",
+        "src/badges.js",
+        "src/panel.js",
+        "src/scan.js",
+        "src/main.js"
+      ],
       "css": ["content.css"],
       "run_at": "document_idle"
     }

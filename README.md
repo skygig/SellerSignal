@@ -20,10 +20,25 @@ Because the content script runs *on* amazon.com, it's same-origin — no proxy s
 | Web-app | Extension |
 |---|---|
 | `app/api/amazon/route.ts` proxy + cookie jar | Not needed — same-origin `fetch` with your session cookies |
-| `lib/amazon.ts` `parseSearch` on fetched HTML | Same selectors, read directly from the live DOM |
-| `lib/amazon.ts` `parseProductPage` / `parseOffers` | Ported as-is (DOMParser on fetched HTML) |
-| `lib/score.ts` summary + scorecard | Ported as-is |
-| Deep Scan button (new sellers only) | Automatic, all listings, resumable |
+| `lib/amazon.ts` `parseSearch` on fetched HTML | Same selectors, read directly from the live DOM (`src/parse.js`) |
+| `lib/amazon.ts` `parseProductPage` / `parseOffers` | Ported as-is (`src/parse.js`) |
+| `lib/score.ts` summary + scorecard | Ported as-is (`src/score.js`, manual rows removed) |
+| Deep Scan button (new sellers only) | Automatic, all listings, resumable (`src/scan.js`) |
+
+## Code layout
+
+MV3 content scripts can't use ES modules, so each file is an IIFE attaching to a shared `WLS` namespace; `manifest.json` loads them in dependency order:
+
+| File | Responsibility |
+|---|---|
+| `src/core.js` | Namespace, constants, shared state, tiny utilities |
+| `src/parse.js` | Search-page DOM, product-page, and offers-panel parsing; bot-check detection |
+| `src/score.js` | Metrics (`summarize`), Criteria Scorecard, deep-scan merge |
+| `src/cache.js` | 24h per-ASIN cache (`chrome.storage.local`) |
+| `src/badges.js` | Per-listing badge strip (New seller, Brand, BSR, FBA) |
+| `src/panel.js` | Floating metrics + scorecard panel |
+| `src/scan.js` | Deep-scan engine (pacing, pause/resume, captcha auto-pause) |
+| `src/main.js` | Boot, URL-change and results-mutation observers |
 
 ## Safety valves (scraping is against Amazon ToS — keep it personal & low-volume)
 
@@ -37,4 +52,4 @@ Because the content script runs *on* amazon.com, it's same-origin — no proxy s
 - Runs on `www.amazon.com` search pages (`/s?k=…`). For other marketplaces add their domain to `manifest.json` → `matches` (BSR/price thresholds are US-calibrated, though).
 - "Avg sold / month" still comes from the *bought in past month* badge — a floor estimate; cross-check with Helium 10 Xray.
 - Deep scan here covers **all** page-1 listings (the web-app scanned only new sellers), so the Generic-brand and BSR scorecard rows are computed over every listing that returned data.
-- Manual scorecard rows (page dominance, seller storefront ratings, IP/Keepa) still need your eyes.
+- The web-app's manual scorecard rows (page dominance, IP/Keepa) are not shown here — still verify those yourself before sourcing.
