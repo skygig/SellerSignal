@@ -21,6 +21,7 @@
     state.paused = false;
     state.blocked = false;
     state.error = null;
+    state.celebrated = false;
     WLS.ui.render();
     if (state.products.length) WLS.scan.deepScan(gen); // fully automatic
   }

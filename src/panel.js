@@ -19,15 +19,29 @@
     return `<div class="wls-metric"><p class="wls-value">${esc(value)}</p><p class="wls-label">${esc(label)}</p></div>`;
   }
 
-  function statusLine(prog, scanning) {
+  /**
+   * Niche verdict once the deep scan is done: PASS when at least 5 of the 7
+   * scorecard criteria pass and none fail (warns are acceptable).
+   */
+  function verdict(checks) {
+    const passes = checks.filter((c) => c.status === "pass").length;
+    const fails = checks.filter((c) => c.status === "fail").length;
+    return passes >= 5 && fails === 0 ? "pass" : null;
+  }
+
+  function statusLine(prog, scanning, checks) {
     if (state.blocked)
       return `<p class="wls-status" data-tone="error">Amazon served a bot-check. Wait a few minutes, then resume.</p>`;
     if (state.error)
       return `<p class="wls-status" data-tone="error">${esc(state.error)}</p>`;
     if (scanning)
       return `<p class="wls-status">Deep scanning all listings ${prog.done}/${prog.total} (product + offers pages, 4 in parallel)…</p>`;
-    if (prog)
-      return `<p class="wls-status" data-tone="ok">Deep scan complete — ${state.details.size} listings scanned.</p>`;
+    if (prog) {
+      const passes = checks.filter((c) => c.status === "pass").length;
+      return verdict(checks)
+        ? `<p class="wls-status wls-verdict" data-tone="ok" style="margin-bottom: 1rem;">🎉 PASS — ${passes}/${checks.length} criteria passed (${state.details.size} listings scanned).</p>`
+        : `<p class="wls-status" data-tone="ok" style="margin-bottom: 1rem;">Deep scan complete — ${state.details.size} listings scanned.</p>`;
+    }
     return "";
   }
 
@@ -39,7 +53,6 @@
         <span class="wls-badge" data-status="${c.status}">${c.status.toUpperCase()}</span>
         <div>
           <p class="wls-name">${esc(c.name)}${c.value ? `<span class="wls-cv"> · ${esc(c.value)}</span>` : ""}</p>
-          ${c.note ? `<p class="wls-note">${esc(c.note)}</p>` : ""}
         </div>
       </li>`,
       )
@@ -49,25 +62,39 @@
   function metricsHtml(s) {
     const ns = s.newSellers;
     return [
-      metricCard(`${s.newSellerCount}/${s.totalListings}`, "New sellers (<200 reviews)"),
+      metricCard(`${s.newSellerCount}/${s.totalListings}`, "New sellers"),
       metricCard(ns.avgPrice !== null ? `$${ns.avgPrice}` : "—", "Avg price"),
-      metricCard(ns.avgRating !== null ? `${ns.avgRating} ★` : "—", "Avg rating"),
+      metricCard(
+        ns.avgRating !== null ? `${ns.avgRating} ★` : "—",
+        "Avg rating",
+      ),
       metricCard(
         ns.avgReviews !== null ? nf.format(Math.round(ns.avgReviews)) : "—",
         "Avg reviews",
       ),
       metricCard(
-        ns.avgBoughtPerMonth !== null ? `${nf.format(ns.avgBoughtPerMonth)}+` : "—",
+        ns.avgBoughtPerMonth !== null
+          ? `${nf.format(ns.avgBoughtPerMonth)}+`
+          : "—",
         "Avg sold / month",
       ),
-      metricCard(ns.pctOver10 !== null ? `${ns.pctOver10}%` : "—", "Listings over $10"),
-      metricCard(`${s.over100BoughtCount}/${s.totalListings}`, "100+ sold/mo (all)"),
+      metricCard(
+        ns.pctOver10 !== null ? `${ns.pctOver10}%` : "—",
+        "Listings over $10",
+      ),
+      metricCard(
+        `${s.over100BoughtCount}/${s.totalListings}`,
+        "100+ sold/mo (all)",
+      ),
       s.deepScanned !== undefined
-        ? metricCard(`${s.genericCount ?? 0}/${s.deepScanned}`, "Generic brand") +
+        ? metricCard(
+            `${s.genericCount ?? 0}/${s.deepScanned}`,
+            "Generic brand",
+          ) +
           metricCard(s.avgBsr != null ? nf.format(s.avgBsr) : "—", "Avg BSR") +
           metricCard(
             s.fbaScanned ? `${s.fbaSingleCount ?? 0}/${s.fbaScanned}` : "—",
-            "Exactly 1 FBA seller",
+            "1 FBA seller",
           )
         : "",
     ].join("");
@@ -101,9 +128,24 @@
     const prog = state.progress;
     const scanning = prog && prog.done < prog.total;
 
+    // Celebrate once per scan when the deep scan lands a passing verdict
+    if (
+      prog &&
+      !scanning &&
+      !state.error &&
+      !state.celebrated &&
+      verdict(checks)
+    ) {
+      state.celebrated = true;
+      WLS.ui.confetti();
+    }
+
     if (state.collapsed) {
       el.innerHTML = `<header class="wls-head wls-collapsed-head"><button class="wls-toggle" type="button">▲ White Label Scout${scanning ? ` · ${prog.done}/${prog.total}` : ""}</button></header>`;
-      el.querySelector(".wls-toggle").addEventListener("click", toggleCollapsed);
+      el.querySelector(".wls-toggle").addEventListener(
+        "click",
+        toggleCollapsed,
+      );
       return;
     }
 
@@ -118,14 +160,14 @@
           <button class="wls-toggle" type="button">▼</button>
         </div>
       </header>
-      ${statusLine(prog, scanning)}
+      ${statusLine(prog, scanning, checks)}
       ${scanning ? `<div class="wls-progress"><div class="wls-progress-bar" style="width:${Math.round((100 * prog.done) / prog.total)}%"></div></div>` : ""}
       <section>
         <h3 class="wls-h">New Seller Metrics</h3>
         <div class="wls-metrics">${metricsHtml(summary)}</div>
       </section>
       <section>
-        <h3 class="wls-h">Criteria Scorecard</h3>
+        <h3 class="wls-h" style="margin-top: 1rem;">Criteria Scorecard</h3>
         <ul class="wls-scorecard">${checksHtml(checks)}</ul>
       </section>`;
 

@@ -26,7 +26,8 @@
   };
 
   /** New seller proxy: under 200 product reviews (none shown counts as new). */
-  const isNewSeller = (p) => p.reviews === null || p.reviews < WLS.NEW_SELLER_REVIEWS;
+  const isNewSeller = (p) =>
+    p.reviews === null || p.reviews < WLS.NEW_SELLER_REVIEWS;
 
   function computeStats(pool) {
     const prices = pool.map((p) => p.price);
@@ -40,7 +41,8 @@
       avgReviews: avg(pool.map((p) => p.reviews)),
       medianReviews: median(pool.map((p) => p.reviews)),
       medianBoughtPerMonth: median(boughts),
-      avgBoughtPerMonth: avg(boughts) !== null ? Math.round(avg(boughts)) : null,
+      avgBoughtPerMonth:
+        avg(boughts) !== null ? Math.round(avg(boughts)) : null,
       boughtBadgeCoverage: pool.length
         ? round((100 * defined(boughts).length) / pool.length, 1)
         : null,
@@ -90,55 +92,50 @@
             : ap > 25
               ? "warn"
               : "fail",
-      note:
-        s.pctOver10 !== null
-          ? `${s.pctOver10}% of listings are priced over $10.`
-          : "",
     });
 
     const ar = s.avgReviews;
     checks.push({
       id: "reviews",
       name: "Average Reviews Over 50",
-      value:
-        ar !== null ? `avg ${Math.round(ar)} · median ${s.medianReviews}` : null,
+      value: ar !== null ? `avg ${Math.round(ar)}` : null,
       status:
         ar === null ? "unknown" : ar > 50 ? "pass" : ar > 25 ? "warn" : "fail",
-      note: "The course measures this on brand-new sellers (under 500 store ratings) — verify seller age manually.",
     });
 
     const ab = s.avgBoughtPerMonth;
     checks.push({
       id: "sales",
       name: "Sales Over 50 Units per Month",
-      value:
-        ab !== null
-          ? `avg ${nfInt(ab)}+ per month · median ${nfInt(s.medianBoughtPerMonth)}+`
-          : null,
+      value: ab !== null ? `avg ${nfInt(ab)}+ per month` : null,
       status:
-        ab === null ? "unknown" : ab >= 50 ? "pass" : ab >= 25 ? "warn" : "fail",
-      note:
-        s.boughtBadgeCoverage !== null
-          ? `Based on Amazon's “bought in past month” badge, shown on ${s.boughtBadgeCoverage}% of listings.`
-          : "",
+        ab === null
+          ? "unknown"
+          : ab >= 50
+            ? "pass"
+            : ab >= 25
+              ? "warn"
+              : "fail",
     });
 
     const pp = s.primePct;
     checks.push({
       id: "fba",
-      name: "FBA Coverage on Page 1",
+      name: "FBA 1 Coverage",
       value: pp !== null ? `${pp}% FBA` : "0% FBA",
       status: pp === null || pp < 50 ? "fail" : pp >= 70 ? "pass" : "warn",
-      note: "Proxy until the deep scan finishes — then this becomes the real single-FBA-seller rule (90%+).",
     });
 
     checks.push({
       id: "newSellers",
-      name: "10+ New Sellers on Page 1 (Under 200 Reviews)",
+      name: "New Sellers (Under 200 Reviews)",
       value: `${s.newSellerCount}/${s.totalListings} listings`,
       status:
-        s.newSellerCount >= 10 ? "pass" : s.newSellerCount >= 5 ? "warn" : "fail",
-      note: "Proxy: listings with under 200 product reviews. The course's exact rule uses seller storefront ratings (under 500).",
+        s.newSellerCount >= 10
+          ? "pass"
+          : s.newSellerCount >= 5
+            ? "warn"
+            : "fail",
     });
 
     return checks;
@@ -162,8 +159,9 @@
         id: "generic",
         name: "“Generic” Brand Listings",
         value: `${generic.length}/${branded.length} (${pct}%)`,
-        status: pct >= 40 ? "pass" : pct >= 20 ? "warn" : "fail",
-        note: "Many “Generic” brands signal a white-label-friendly niche. Named brands may still be unregistered white labels — spot-check.",
+        // Secondary signal — never a hard FAIL. Named brands may still be
+        // unregistered white labels, so a low generic count only warns.
+        status: pct > 5 ? "pass" : "warn",
       });
     }
 
@@ -172,9 +170,8 @@
       extra.push({
         id: "bsr",
         name: "BSR Under 20,000 (20k–60k OK for Testing)",
-        value: `median ${nf.format(med)} (n=${bsrs.length})`,
+        value: `${nf.format(med)} (n=${bsrs.length})`,
         status: med < 20_000 ? "pass" : med <= 60_000 ? "warn" : "fail",
-        note: "Main-category Best Sellers Rank from the scanned product pages.",
       });
     }
 
@@ -182,9 +179,7 @@
     if (fbaCheck && fbaCounts.length) {
       const pct = round((100 * fbaSingle) / fbaCounts.length, 1);
       fbaCheck.value = `${pct}% single-FBA (n=${fbaCounts.length})`;
-      fbaCheck.status = pct >= 90 ? "pass" : pct >= 70 ? "warn" : "fail";
-      fbaCheck.note =
-        "Counted from each listing's offers panel (first 10 offers). The course wants ~90% of listings to have a single FBA seller.";
+      fbaCheck.status = pct >= 80 ? "pass" : pct >= 70 ? "warn" : "fail";
     }
 
     return {

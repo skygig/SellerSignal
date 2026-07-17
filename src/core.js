@@ -40,6 +40,7 @@
     paused: false,
     blocked: false, // Amazon served a bot-check
     error: null,
+    celebrated: false, // confetti fired for this scan
     collapsed,
   };
 })();

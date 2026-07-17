@@ -13,6 +13,7 @@
         "src/score.js",
         "src/cache.js",
         "src/badges.js",
+        "src/confetti.js",
         "src/panel.js",
         "src/scan.js",
         "src/main.js"
