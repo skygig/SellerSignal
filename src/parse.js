@@ -129,13 +129,47 @@
       bsrCategory = m[2].trim();
     }
 
-    return { asin, brand, bsr, bsrCategory, fbaCount: null };
+    // "Date First Available : March 12, 2024" (tolerates the RTL/LTR marks
+    // Amazon inserts between label and value)
+    let dateFirstAvailable = null;
+    const dm = text.match(
+      /Date First Available[^A-Za-z]*([A-Z][a-z]+ \d{1,2}, \d{4})/,
+    );
+    if (dm) dateFirstAvailable = dm[1];
+
+    // Variation count: prefer the twister init JSON (one key per child ASIN),
+    // fall back to twister <li data-defaultasin> nodes. No twister data at
+    // all means a standalone listing — reported as 0 variations.
+    let variations = null;
+    const vm = html.match(/"dimensionValuesDisplayData"\s*:\s*(\{.*?\})/);
+    if (vm) {
+      try {
+        variations = Object.keys(JSON.parse(vm[1])).length;
+      } catch {
+        /* malformed inline JSON — fall through to the DOM */
+      }
+    }
+    if (variations === null) {
+      variations = doc.querySelectorAll("li[data-defaultasin]").length;
+    }
+
+    return {
+      asin,
+      brand,
+      bsr,
+      bsrCategory,
+      dateFirstAvailable,
+      variations,
+      fbaCount: null,
+      fbmCount: null,
+    };
   }
 
   /**
-   * Count FBA offers ("Ships from" = Amazon) in an All Offers Display (AOD)
-   * ajax response. Returns null when no offer carries ships-from data, so
-   * absence of data is never reported as "0 FBA sellers".
+   * Count offers in an All Offers Display (AOD) ajax response by fulfilment:
+   * FBA = "Ships from" Amazon; FBM = any other ships-from (merchant-fulfilled,
+   * incl. dropshippers — a course red flag). Returns null when no offer
+   * carries ships-from data, so absence of data is never reported as zeros.
    */
   function parseOffers(html) {
     const doc = new DOMParser().parseFromString(html, "text/html");
@@ -150,7 +184,7 @@
       withShipsFrom++;
       if (/^Amazon(\.com)?$/i.test(shipsFrom)) fba++;
     }
-    return withShipsFrom ? fba : null;
+    return withShipsFrom ? { fba, fbm: withShipsFrom - fba } : null;
   }
 
   /** Detect Amazon's captcha / bot-check interstitials. */

@@ -3,7 +3,7 @@
 Chrome-extension port of `../white-label-scout-web`. Instead of typing a keyword into a local app, you just **search on Amazon.com** — the extension reads the results page you're already looking at and overlays the same analysis:
 
 - **Floating panel** (bottom-right): New Seller Metrics cards + the PASS/WARN/FAIL Criteria Scorecard from the web-app.
-- **Badges on every listing**: New seller / Established, bought-per-month, then after the deep scan **Brand** (Generic highlighted), **BSR** (color-coded vs the <20k / 20–60k rule) and **FBA offer count** (green when exactly 1 — the course's single-FBA-seller rule).
+- **Details card on every listing** (after the deep scan): **BSR** (color-coded vs the <20k / 20–60k rule), **FBA offer count** (green when exactly 1 — the course's single-FBA-seller rule), **FBM count** (merchant-fulfilled/dropshipper offers — red when present), **Brand** (Generic highlighted), **Variations count** (amber ≥5, red >8 — the course's "too many variations" trap), and **Listed** (Date First Available + age in months). Plus a NEW SELLER chip for listings under 200 reviews.
 - **Fully automatic**: the panel and badges appear on page load, and the deep scan (product page + offers panel per listing) starts by itself, covering **all listings** on the page with polite delays.
 
 Because the content script runs *on* amazon.com, it's same-origin — no proxy server needed (the web-app's `/api/amazon` route exists only for CORS). Requests use your own browser session, so location/currency are whatever your Amazon session sees.

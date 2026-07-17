@@ -40,11 +40,14 @@
           "X-Requested-With": "XMLHttpRequest",
         },
       );
-      detail.fbaCount = WLS.parse.isBlocked(offersHtml)
+      const offers = WLS.parse.isBlocked(offersHtml)
         ? null
         : WLS.parse.parseOffers(offersHtml);
+      detail.fbaCount = offers ? offers.fba : null;
+      detail.fbmCount = offers ? offers.fbm : null;
     } catch {
       detail.fbaCount = null;
+      detail.fbmCount = null;
     }
     return detail;
   }
