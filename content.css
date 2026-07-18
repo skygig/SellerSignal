@@ -1,23 +1,31 @@
-/* White Label Scout — overlay styles (palette ported from the web-app). */
+/* SellerSignal — overlay styles.
+ * Design system: cool slate neutrals (Tailwind-style) + retained orange brand
+ * accent, with emerald / amber / red / indigo semantic colors. */
 
 #wls-panel {
-  --wls-bg: #faf9f6;
+  --wls-bg: #f8fafc;            /* slate-50 panel canvas */
   --wls-surface: #ffffff;
-  --wls-border: #e9e5dc;
-  --wls-border-strong: #d9d3c6;
-  --wls-text: #23201a;
-  --wls-muted: #7c7566;
-  --wls-accent: #b4530a;
-  --wls-pass: #1a7f4e;
-  --wls-pass-bg: #eaf5ee;
-  --wls-warn: #94660a;
-  --wls-warn-bg: #faf2dd;
-  --wls-fail: #b3261e;
-  --wls-fail-bg: #fdedeb;
-  --wls-manual: #3f5cc8;
-  --wls-manual-bg: #ecf0fb;
-  --wls-unknown: #7c7566;
-  --wls-unknown-bg: #f1efe9;
+  --wls-border: #e2e8f0;        /* slate-200 */
+  --wls-border-strong: #cbd5e1; /* slate-300 */
+  --wls-text: #0f172a;          /* slate-900 */
+  --wls-value: #1e293b;         /* slate-800 — crisp numbers */
+  --wls-muted: #64748b;         /* slate-500 */
+  --wls-accent: #ea580c;        /* brand orange-600 */
+  --wls-accent-strong: #c2410c; /* orange-700 — text on light */
+  --wls-pass: #15803d;          /* green-700 */
+  --wls-pass-deep: #065f46;     /* emerald-800 — verdict text */
+  --wls-pass-bg: rgba(16, 185, 129, 0.12);
+  --wls-mint: #ecfdf5;          /* emerald-50 — verdict banner */
+  --wls-mint-border: #a7f3d0;   /* emerald-200 */
+  --wls-warn: #b45309;          /* amber-700 */
+  --wls-warn-bg: #fef3c7;       /* amber-100 */
+  --wls-fail: #b91c1c;          /* red-700 */
+  --wls-fail-bg: #fef2f2;       /* red-50 */
+  --wls-manual: #4338ca;        /* indigo-700 */
+  --wls-manual-bg: #eef2ff;     /* indigo-50 */
+  --wls-unknown: #64748b;
+  --wls-unknown-bg: #f1f5f9;    /* slate-100 */
+  --wls-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.06);
 
   position: fixed;
   right: 16px;
@@ -29,9 +37,9 @@
   overflow-y: auto;
   background: var(--wls-bg);
   color: var(--wls-text);
-  border: 1px solid var(--wls-border-strong);
-  border-radius: 14px;
-  box-shadow: 0 12px 40px rgba(35, 32, 26, 0.22);
+  border: 1px solid var(--wls-border);
+  border-radius: 16px;
+  box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 20px 48px -8px rgba(15, 23, 42, 0.18);
   font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   font-size: 16px;
   line-height: 1.45;
@@ -59,7 +67,7 @@
   height: 38px;
   border-radius: 8px;
   object-fit: contain;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  box-shadow: var(--wls-shadow-card);
   background: var(--wls-surface);
 }
 .wls-logo-collapsed {
@@ -84,7 +92,7 @@
 }
 .wls-eyebrow {
   font-weight: 700;
-  color: var(--wls-accent);
+  color: var(--wls-accent-strong);
   font-size: 16px;
   letter-spacing: 0.01em;
 }
@@ -101,19 +109,24 @@
   border-radius: 8px;
   padding: 4px 12px;
   cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.wls-btn:hover, .wls-toggle:hover { border-color: var(--wls-accent); }
+.wls-btn:hover, .wls-toggle:hover {
+  border-color: var(--wls-accent);
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+}
 
 .wls-status { color: var(--wls-muted); font-size: 14px; margin-bottom: 10px; }
 .wls-verdict {
   font-size: 16px;
   font-weight: 700;
-  background: var(--wls-pass-bg);
-  border-radius: 8px;
-  padding: 8px 12px;
+  background: var(--wls-mint);
+  border: 1px solid var(--wls-mint-border);
+  border-radius: 10px;
+  padding: 10px 14px;
 }
 .wls-status[data-tone="error"] { color: var(--wls-fail); }
-.wls-status[data-tone="ok"] { color: var(--wls-pass); }
+.wls-status[data-tone="ok"] { color: var(--wls-pass-deep); }
 
 .wls-progress {
   height: 5px;
@@ -125,14 +138,15 @@
 .wls-progress-bar {
   height: 100%;
   background: var(--wls-accent);
+  border-radius: 3px;
   transition: width 0.3s ease;
 }
 
 .wls-h {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   color: var(--wls-muted);
   margin: 1rem 0 8px;
 }
@@ -145,22 +159,35 @@
 .wls-metric {
   background: var(--wls-surface);
   border: 1px solid var(--wls-border);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 12px 14px;
+  box-shadow: var(--wls-shadow-card);
 }
-.wls-metric .wls-value { font-size: 19px; font-weight: 700; }
+.wls-metric .wls-value {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--wls-value);
+  font-variant-numeric: tabular-nums;
+}
 .wls-metric .wls-label { font-size: 12.5px; color: var(--wls-muted); }
 
-.wls-scorecard { list-style: none; display: grid; gap: 8px; }
+/* Scorecard: one clean card, separator lines + subtle zebra striping. */
+.wls-scorecard {
+  list-style: none;
+  background: var(--wls-surface);
+  border: 1px solid var(--wls-border);
+  border-radius: 10px;
+  box-shadow: var(--wls-shadow-card);
+  overflow: hidden;
+}
 .wls-check {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  background: var(--wls-surface);
-  border: 1px solid var(--wls-border);
-  border-radius: 10px;
-  padding: 9px 11px;
+  padding: 10px 14px;
 }
+.wls-check + .wls-check { border-top: 1px solid var(--wls-border); }
+.wls-check:nth-child(even) { background: #fbfcfe; }
 .wls-name { font-weight: 600; font-size: 15px; }
 .wls-cv { font-weight: 400; color: var(--wls-muted); }
 
@@ -169,8 +196,8 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  border-radius: 6px;
-  padding: 3px 8px;
+  border-radius: 999px;
+  padding: 3px 10px;
   margin-top: 1px;
 }
 .wls-badge[data-status="pass"] { color: var(--wls-pass); background: var(--wls-pass-bg); }
@@ -181,71 +208,101 @@
 
 /* ---------- per-listing details card ---------- */
 
+/* Seller Assistant–style card: "Label: value" lines + solid count pills. */
 .wls-badges {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
+  gap: 6px;
   margin-top: 10px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   max-width: 340px;
-  background: #faf9f6;
-  border: 1px solid #e9e5dc;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 10px;
-  box-shadow: 0 1px 3px rgba(35, 32, 26, 0.06);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
   font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 .wls-badges[hidden] { display: none; }
+#wls-panel p.wls-line, .wls-badges p.wls-line { margin: 0; padding: 0; }
 
-.wls-table {
-  display: flex;
-  flex-direction: column;
-}
-.wls-row {
+.wls-line {
   display: flex;
   align-items: baseline;
-  gap: 14px;
-  padding: 4px 0;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 0;
 }
-.wls-row + .wls-row { border-top: 1px solid #f1efe9; }
-.wls-pair {
-  flex: 1;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 14px;
-  min-width: 0;
-}
-.wls-sep {
-  width: 1px;
-  align-self: stretch;
-  background: #e9e5dc;
-}
-.wls-k {
-  color: #7c7566;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-.wls-v {
-  color: #23201a;
-  font-size: 13.5px;
+.wls-lk {
   font-weight: 700;
+  color: #0f172a;
+}
+.wls-lv {
+  font-weight: 500;
+  color: #1e293b;
   font-variant-numeric: tabular-nums;
-  text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 220px;
+  max-width: 240px;
 }
-.wls-v[data-kind="brand"] { color: #3f5cc8; }
-.wls-v[data-kind="generic"] { color: #1a7f4e; }
-.wls-v[data-kind="bsr-good"] { color: #1a7f4e; }
-.wls-v[data-kind="bsr-mid"] { color: #94660a; }
-.wls-v[data-kind="bsr-bad"] { color: #b3261e; }
-.wls-v[data-kind="fba-good"] { color: #1a7f4e; }
-.wls-v[data-kind="fba-bad"] { color: #b3261e; }
+.wls-lv[data-kind="teal"] { color: #007185; }
+.wls-lv[data-kind="generic"] { color: #15803d; }
+.wls-lv[data-kind="warn"] { color: #b45309; }
+.wls-lv[data-kind="bad"] { color: #b91c1c; }
+a.wls-link, a.wls-link:visited {
+  color: #007185;
+  text-decoration: none;
+  cursor: pointer;
+}
+a.wls-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+a.wls-link[data-kind="generic"], a.wls-link[data-kind="generic"]:visited { color: #15803d; }
+
+.wls-copy {
+  cursor: pointer;
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1;
+  align-self: center;
+  user-select: none;
+}
+.wls-copy:hover { color: #475569; }
+
+/* "#1,613 in Toys & Games" — rank + "in" bold black, category teal link. */
+.wls-rank {
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+.wls-in { color: #0f172a; font-weight: 700; }
+a.wls-cat, a.wls-cat:visited {
+  color: #007185;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200px;
+}
+a.wls-cat:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* FBA / FBM count pills: solid fills, white text (Seller Assistant style). */
+.wls-pills { display: flex; gap: 8px; margin: 2px 0; }
+.wls-pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #ffffff;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.wls-pill[data-kind="fba"] { background: #e0703c; }
+.wls-pill[data-kind="fbm"] { background: #3b82f6; }
 
 .wls-tag {
   display: inline-block;
@@ -255,16 +312,17 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.5;
-  padding: 2px 10px;
+  padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid #d9d3c6;
-  background: #ffffff;
-  color: #23201a;
+  border: 1px solid transparent;
+  background: #f1f5f9;
+  color: #334155;
   max-width: 240px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.wls-tag[data-kind="new"] { color: #b4530a; border-color: #b4530a; background: #fdf3ea; }
-.wls-tag[data-kind="pending"] { color: #a39b8b; border-style: dashed; }
+/* NEW SELLER: soft amber chip, dark-orange text — no harsh outline. */
+.wls-tag[data-kind="new"] { color: #b45309; background: #fef3c7; border-color: #fde68a; }
+.wls-tag[data-kind="pending"] { color: #94a3b8; background: #f8fafc; border: 1px dashed #cbd5e1; }

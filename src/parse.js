@@ -120,6 +120,7 @@
 
     let bsr = null;
     let bsrCategory = null;
+    let bsrCategoryUrl = null;
     const text = doc.body?.textContent || "";
     const m = text.match(
       /Best Sellers Rank[:\s#]*(\d[\d,]*)\s+in\s+([A-Za-z&'’,\- ]+)/,
@@ -127,6 +128,19 @@
     if (m) {
       bsr = parseInt(m[1].replace(/,/g, ""), 10);
       bsrCategory = m[2].trim();
+      // The rank section links its category to the Best Sellers node
+      // ("See Top 100 in Toys & Games") — capture it for the overlay.
+      for (const a of doc.querySelectorAll('a[href*="/gp/bestsellers/"]')) {
+        const label = a.textContent?.trim() || "";
+        if (label.includes(bsrCategory) || /^See Top/i.test(label)) {
+          try {
+            bsrCategoryUrl = new URL(a.getAttribute("href"), WLS.BASE).href;
+          } catch {
+            /* malformed href — overlay falls back to a search link */
+          }
+          break;
+        }
+      }
     }
 
     // "Date First Available : March 12, 2024" (tolerates the RTL/LTR marks
@@ -158,6 +172,7 @@
       brand,
       bsr,
       bsrCategory,
+      bsrCategoryUrl,
       dateFirstAvailable,
       variations,
       fbaCount: null,
