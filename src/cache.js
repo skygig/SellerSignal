@@ -5,7 +5,7 @@
   const WLS = globalThis.WLS;
 
   // Bump when the detail shape changes so stale entries are refetched
-  const VERSION = "wls2";
+  const VERSION = "wls3";
 
   /** Return a Map of asin -> detail for every fresh cache hit. */
   async function getMany(asins) {

@@ -125,29 +125,19 @@
     return `${label} · ${months}mo`;
   }
 
-  /** Render (or re-render) the details block inside one listing. */
-  function renderBadges(p) {
-    if (!p.block || !p.block.isConnected) return;
-
-    let strip = p.block.querySelector(":scope .wls-badges");
-    if (!strip) {
-      strip = document.createElement("div");
-      strip.className = "wls-badges";
-      const host =
-        p.block.querySelector('[data-cy="title-recipe"]')?.parentElement ||
-        p.block;
-      host.appendChild(strip);
-    }
+  /**
+   * Fill a .wls-badges container with the detail card. Shared by the
+   * search-page overlays and the product-page card.
+   */
+  function fillDetailCard(strip, { asin, detail: d, scanning, newSeller }) {
     strip.textContent = "";
-
-    const d = state.details.get(p.asin);
 
     // ASIN always leads the card — links to the product page, copyable.
     strip.appendChild(
-      line("ASIN:", p.asin, {
+      line("ASIN:", asin, {
         kind: "teal",
-        href: `${BASE}/dp/${p.asin}?psc=1`,
-        copy: p.asin,
+        href: `${BASE}/dp/${asin}?psc=1`,
+        copy: asin,
       }),
     );
 
@@ -173,8 +163,9 @@
         }),
       );
       if (d.bsr !== null) strip.appendChild(bsrLine(d));
-      const pills = pillRow(d);
+      var pills = pillRow(d);
       if (pills) strip.appendChild(pills);
+      else if (scanning) strip.appendChild(chip("checking offers…", "pending"));
       // Amazon omits Date First Available on many listings — line only when found
       if (d.dateFirstAvailable) {
         strip.appendChild(
@@ -183,22 +174,45 @@
           }),
         );
       }
-    } else if (state.progress && state.progress.done < state.progress.total) {
+    } else if (scanning) {
       strip.appendChild(chip("scanning…", "pending"));
     }
 
-    if (WLS.score.isNewSeller(p)) {
-      strip.appendChild(
-        chip(
-          "NEW SELLER",
-          "new",
-          "Under 200 reviews — the competition you'd enter against",
-        ),
+    if (newSeller) {
+      const tag = chip(
+        "NEW SELLER",
+        "new",
+        "Under 200 reviews — the competition you'd enter against",
       );
+      // Sits on the same row as the FBA / FBM pills when they exist.
+      if (pills) pills.appendChild(tag);
+      else strip.appendChild(tag);
     }
 
     strip.hidden = !strip.childElementCount;
   }
 
-  WLS.ui = Object.assign(WLS.ui || {}, { renderBadges });
+  /** Render (or re-render) the details block inside one listing. */
+  function renderBadges(p) {
+    if (!p.block || !p.block.isConnected) return;
+
+    let strip = p.block.querySelector(":scope .wls-badges");
+    if (!strip) {
+      strip = document.createElement("div");
+      strip.className = "wls-badges";
+      const host =
+        p.block.querySelector('[data-cy="title-recipe"]')?.parentElement ||
+        p.block;
+      host.appendChild(strip);
+    }
+
+    fillDetailCard(strip, {
+      asin: p.asin,
+      detail: state.details.get(p.asin),
+      scanning: !!(state.progress && state.progress.done < state.progress.total),
+      newSeller: WLS.score.isNewSeller(p),
+    });
+  }
+
+  WLS.ui = Object.assign(WLS.ui || {}, { renderBadges, fillDetailCard });
 })();

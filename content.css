@@ -224,6 +224,9 @@
   font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 .wls-badges[hidden] { display: none; }
+
+/* Product-page card sits below the price block in #centerCol. */
+#wls-dp-card { margin: 14px 0 10px; }
 #wls-panel p.wls-line, .wls-badges p.wls-line { margin: 0; padding: 0; }
 
 .wls-line {
@@ -289,8 +292,15 @@ a.wls-cat, a.wls-cat:visited {
 }
 a.wls-cat:hover { text-decoration: underline; text-underline-offset: 2px; }
 
-/* FBA / FBM count pills: solid fills, white text (Seller Assistant style). */
-.wls-pills { display: flex; gap: 8px; margin: 2px 0; }
+/* FBA / FBM count pills: solid fills, white text (Seller Assistant style).
+   The NEW SELLER chip shares this row. */
+.wls-pills {
+  display: flex;
+  gap: 8px;
+  margin: 2px 0;
+  align-items: center;
+  flex-wrap: wrap;
+}
 .wls-pill {
   display: inline-block;
   font-size: 12px;
@@ -321,6 +331,131 @@ a.wls-cat:hover { text-decoration: underline; text-underline-offset: 2px; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ---------- FBA fees (product page) ---------- */
+
+.wls-fees {
+  border-top: 1px solid #eef2f6;
+  margin-top: 6px;
+  padding-top: 10px;
+}
+.wls-fees-btn {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.wls-fees-btn:hover {
+  border-color: #ea580c;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
+}
+.wls-fees-btn:disabled { color: #94a3b8; cursor: default; }
+
+.wls-fee-list { display: flex; flex-direction: column; gap: 3px; }
+.wls-fee-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+}
+.wls-fee-k { color: #64748b; font-weight: 500; }
+.wls-fee-v {
+  color: #1e293b;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.wls-fee-main .wls-fee-k { color: #0f172a; font-weight: 700; }
+.wls-fee-main .wls-fee-v { font-weight: 700; }
+.wls-fee-total {
+  border-top: 1px solid #eef2f6;
+  margin-top: 3px;
+  padding-top: 5px;
+  font-size: 15px;
+}
+.wls-fee-total .wls-fee-k, .wls-fee-total .wls-fee-v {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+/* Cost of goods sold row + borderless input: [$      ] */
+.wls-cogs { font-size: 15px; }
+.wls-cogs .wls-fee-k { color: #0f172a; font-weight: 600; }
+.wls-cogs-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  border-radius: 6px;
+  padding: 1px 8px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 15px;
+}
+.wls-cogs-in:focus-within { background: #e8edf3; }
+.wls-cogs-in input {
+  font: inherit;
+  font-size: 15px !important;
+  font-weight: 500;
+  color: #1e293b !important;
+  width: 64px;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  height: auto !important;
+  padding: 2px 0 !important;
+  margin: 0 !important;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+.wls-cogs-in input::-webkit-outer-spin-button,
+.wls-cogs-in input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Computed rows: profit / margin go green above zero, red at or below. */
+.wls-fee-calc { font-size: 15px; }
+.wls-fee-calc .wls-fee-k { color: #0f172a; font-weight: 600; }
+.wls-fee-calc[data-tone="pos"] .wls-fee-v { color: #15803d; font-weight: 700; }
+.wls-fee-calc[data-tone="neg"] .wls-fee-v { color: #b91c1c; font-weight: 700; }
+
+/* Collapsed "Other costs" dropdown. */
+.wls-fee-more { margin-top: 8px; }
+.wls-fee-more summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  user-select: none;
+}
+.wls-fee-more summary::-webkit-details-marker { display: none; }
+.wls-fee-more summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 5px;
+  color: #94a3b8;
+}
+.wls-fee-more[open] summary::before { content: "▾"; }
+.wls-fee-more summary:hover { color: #475569; }
+.wls-fee-more .wls-fee-list { margin-top: 6px; }
+p.wls-fee-err, .wls-fee-err {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #b91c1c;
 }
 
 /* NEW SELLER: soft amber chip, dark-orange text — no harsh outline. */
