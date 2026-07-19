@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SellerSignal",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Amazon Seller Tool: Scores Amazon search pages against product criteria and shows BSR, Brand, FBA/FBM on every listing.",
   "permissions": ["storage"],
   "host_permissions": ["https://sellercentral.amazon.com/*"],
@@ -24,6 +24,7 @@
         "src/confetti.js",
         "src/panel.js",
         "src/scan.js",
+        "src/compliance.js",
         "src/product.js",
         "src/main.js"
       ],

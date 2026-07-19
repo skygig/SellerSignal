@@ -333,6 +333,52 @@ a.wls-cat:hover { text-decoration: underline; text-underline-offset: 2px; }
   white-space: nowrap;
 }
 
+/* ---------- certificates & tests (product page) ---------- */
+
+.wls-comp {
+  border-top: 1px solid #eef2f6;
+  margin-top: 6px;
+  padding-top: 8px;
+}
+.wls-comp summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  user-select: none;
+}
+.wls-comp summary::-webkit-details-marker { display: none; }
+.wls-comp summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 5px;
+  color: #94a3b8;
+}
+.wls-comp[open] summary::before { content: "▾"; }
+.wls-comp summary:hover { color: #475569; }
+.wls-comp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+.wls-comp-row { display: flex; flex-direction: column; }
+.wls-comp-code { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+.wls-comp-note { font-size: 12px; color: #64748b; line-height: 1.45; margin: 0; }
+.wls-comp-why {
+  font-size: 11.5px;
+  color: #4338ca;
+  background: #eef2ff;
+  border-radius: 6px;
+  padding: 3px 8px;
+  margin: 2px 0 0;
+  align-self: flex-start;
+}
+.wls-comp-disc { font-size: 11px; color: #94a3b8; font-style: italic; margin: 0; }
+
 /* ---------- FBA fees (product page) ---------- */
 
 .wls-fees {

@@ -254,6 +254,68 @@
     });
   }
 
+  /* ---------- certificates & tests (below FBA / FBM pills) ---------- */
+
+  function renderCompliance(card, detail) {
+    card.querySelector(".wls-comp")?.remove();
+    const { groups } = WLS.compliance.assess(detail);
+
+    // Collapsed by default (like the fee panel's "Other costs" drawer).
+    const wrap = document.createElement("details");
+    wrap.className = "wls-comp";
+    const summary = document.createElement("summary");
+    const count = new Set(groups.flatMap((g) => g.items.map((i) => i.code)))
+      .size;
+    summary.textContent = `Certificates & tests required (US)${count ? ` · ${count}` : ""}`;
+    wrap.appendChild(summary);
+
+    const box = document.createElement("div");
+    box.className = "wls-comp-body";
+    wrap.appendChild(box);
+
+    if (!groups.length) {
+      const none = document.createElement("p");
+      none.className = "wls-comp-note";
+      none.textContent =
+        "No specific US certificate mapped for this category — check Amazon's Manage Your Compliance for listing-level requests.";
+      box.appendChild(none);
+    } else {
+      // De-dupe items that appear in several matched groups (e.g. CPC)
+      const seen = new Set();
+      for (const g of groups) {
+        for (const it of g.items) {
+          if (seen.has(it.code)) continue;
+          seen.add(it.code);
+          const row = document.createElement("div");
+          row.className = "wls-comp-row";
+          const name = document.createElement("span");
+          name.className = "wls-comp-code";
+          name.textContent = it.code;
+          const note = document.createElement("span");
+          note.className = "wls-comp-note";
+          note.textContent = it.note;
+          row.append(name, note);
+          box.appendChild(row);
+        }
+      }
+      const why = document.createElement("p");
+      why.className = "wls-comp-why";
+      why.textContent = `Matched: ${groups.map((g) => g.title).join(" · ")}`;
+      box.appendChild(why);
+    }
+
+    const disc = document.createElement("p");
+    disc.className = "wls-comp-disc";
+    disc.textContent =
+      "Guide only — confirm with a CPSC-accepted / ISO 17025 lab before ordering inventory.";
+    box.appendChild(disc);
+
+    // "Below the FBA and FBM count": right after the pills row when present.
+    const pills = card.querySelector(".wls-pills");
+    if (pills) pills.after(wrap);
+    else card.appendChild(wrap);
+  }
+
   let currentAsin = null;
 
   async function run() {
@@ -293,6 +355,7 @@
 
     if (asin !== currentAsin) return;
     WLS.ui.fillDetailCard(card, { asin, detail, scanning: false, newSeller });
+    renderCompliance(card, detail);
     ensureFeesUI(card, asin);
   }
 
